@@ -1,0 +1,33 @@
+# Build artifacts
+build/
+out/
+*.elf
+*.uf2
+*.bin
+*.hex
+*.o
+*.obj
+*.map
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Pico SDK (if installed as submodule)
+pico-sdk/
+
+# Secrets
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db

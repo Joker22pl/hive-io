@@ -1,0 +1,54 @@
+name: hive-io host build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  host-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gcc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc
+
+      - name: Strict warnings host compile
+        run: |
+          # The dedicated host smoke test file is the only .c in
+          # firmware/tests — it intentionally avoids Pico SDK calls so
+          # it can compile on plain Linux. Validating it under -Werror
+          # catches API drift early.
+          gcc -I firmware/include \
+              -Wall -Wextra -Wpedantic -Werror \
+              -c firmware/tests/host_compile_test.c \
+              -o /tmp/host_smoke.o
+          ls -la /tmp/host_smoke.o
+
+      - name: Headers standalone compile
+        run: |
+          # Verify that every public header in firmware/include/ can be
+          # included by a tiny C program without warnings.
+          printf '%s\n' \
+            '#include "hive_io/protocol.h"' \
+            '#include "hive_io/state_machine.h"' \
+            '#include "hive_io/channels.h"' \
+            '#include "hive_io/safety.h"' \
+            'static int version_sum(void) {' \
+            '    return (int)HIVE_IO_PROTOCOL_VERSION_MAJOR' \
+            '         + (int)HIVE_IO_PROTOCOL_VERSION_MINOR' \
+            '         + (int)HIVE_IO_PROTOCOL_VERSION_PATCH;' \
+            '}' \
+            'int main(void) { (void)version_sum(); return 0; }' > /tmp/headers_check.c
+          cat /tmp/headers_check.c
+          gcc -I firmware/include -Wall -Wextra -Wpedantic -Werror /tmp/headers_check.c -o /tmp/headers_check
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
