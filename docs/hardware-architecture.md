@@ -93,7 +93,8 @@ W kolejności ważności:
 
 6. **Polaryzacja i bezpieczne wartości domyślne.**
    - Każdy kanał zasilania ma dedykowany bezpiecznik (2× prąd ciągły).
-   - LOAD switch ma wejście enable aktywne w stan LOW (fail-safe).
+   - TPS22918 `ON` jest aktywne w stanie HIGH; zewnętrzny pull-down wymusza
+     OFF podczas resetu i gdy GPIO jest w stanie Hi-Z.
    - Sygnał RESET ma logikę aktywną LOW (jak w DRV8835 nSLEEP).
 
 7. **Sygnalizacja stanu.**
@@ -108,7 +109,8 @@ Patrz: [`pinout.md`](pinout.md).
 
 Po wejściu w `safe_state`:
 
-- `MOTOR_ENABLE` → LOW (aktywny LOW → silniki odłączone)
+- `MOTOR_ENABLE` → OFF zgodnie z kontraktem finalnego stopnia wykonawczego;
+  przed prototypem nie wolno utożsamiać logicznego OFF z poziomem GPIO.
 - Wszystkie `POWER_*` kanały OFF (load switches wyłączone)
 - Wszystkie `BOOT_*` linie INACTIVE
 - Wszystkie `RESET_*` linie RELEASED (HIGH w logice inverted)

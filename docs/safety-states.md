@@ -35,7 +35,8 @@
 
 Przy wejściu w SAFE:
 
-- `MOTOR_ENABLE` = **OFF** (aktywny LOW → ustaw LOW)
+- `MOTOR_ENABLE` = **OFF** według kontraktu finalnego stopnia wykonawczego;
+  logiczne OFF nie może zależeć od niezweryfikowanej polaryzacji GPIO
 - Wszystkie `POWER_*` kanały = **OFF**
 - Wszystkie `BOOT_*` = **INACTIVE** (LOW dla ESP32, HIGH dla BOOTSEL RP2040)
 - Wszystkie `RESET_*` = **RELEASED** (HIGH dla aktywnego LOW)

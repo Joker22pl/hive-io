@@ -48,7 +48,8 @@ Dla każdego kanału `POWER_<name>`:
                               target
 ```
 
-- ON pin przez rezystor 10 kΩ do GPx (active HIGH na TPS22918).
+- ON pin sterowany z GPx przez rezystor szeregowy 1 kΩ; zewnętrzny
+  pull-down 10 kΩ ON→GND wymusza OFF podczas resetu Pico.
 - Bulk cap 10 µF na wejściu i wyjściu.
 - Bezpiecznik 2× prąd ciągły na wyjściu.
 

@@ -13,13 +13,13 @@
 
 | Pin | Kierunek | Funkcja | Uwagi |
 |-----|----------|---------|-------|
-| GP2  | OUT | `POWER_ESP32_1` enable | LOW = on (TPS22918) |
-| GP3  | OUT | `POWER_ESP32_2` enable | LOW = on |
-| GP4  | OUT | `POWER_PICO_1` enable  | LOW = on |
-| GP5  | OUT | `POWER_PICO_2` enable  | LOW = on |
-| GP6  | OUT | `POWER_SENSOR_1` enable | LOW = on |
-| GP7  | OUT | `POWER_AUX_1` enable   | LOW = on |
-| GP8  | OUT | `POWER_HOST_1` enable  | LOW = on (PDU) |
+| GP2  | OUT | `POWER_ESP32_1` enable | HIGH = on; external pull-down |
+| GP3  | OUT | `POWER_ESP32_2` enable | HIGH = on; external pull-down |
+| GP4  | OUT | `POWER_PICO_1` enable  | HIGH = on; external pull-down |
+| GP5  | OUT | `POWER_PICO_2` enable  | HIGH = on; external pull-down |
+| GP6  | OUT | `POWER_SENSOR_1` enable | HIGH = on; external pull-down |
+| GP7  | OUT | `POWER_AUX_1` enable   | HIGH = on; external pull-down |
+| GP8  | OUT | `POWER_HOST_1` enable  | HIGH = on; external pull-down |
 | GP9  | OUT | `BOOT_ESP32_1`         | HIGH = bootloader |
 | GP10 | OUT | `BOOT_ESP32_2`         | HIGH = bootloader |
 | GP11 | OUT | `BOOT_PICO_1`          | HIGH = bootloader (BOOTSEL) |
@@ -48,6 +48,13 @@ Docelowo piny HIVE-IO dochodzą do płytki carrier, która ma:
 - złącza RESET/BOOT (goldpin 2-pin),
 - złącze MOTOR_ENABLE (goldpin 2-pin, skrętka z E-stop circuit),
 - złącze E-stop (terminal block + przycisk na obudowie).
+
+### Kontrakt polaryzacji POWER_*
+
+Kanały `POWER_*` używają wejścia `ON` TPS22918 jako **active HIGH**.
+Każde wejście `ON` musi mieć zewnętrzny rezystor pull-down, aby kanał pozostał
+wyłączony podczas resetu, bootowania i gdy GPIO Pico jest w stanie Hi-Z.
+Stan logiczny `false` w firmware zawsze oznacza fizyczne OFF.
 
 ## E-stop — schemat logiczny
 
