@@ -1,4 +1,4 @@
-name: hive-io host build
+name: hive-io host build + mock smoke
 
 on:
   push:
@@ -47,6 +47,21 @@ jobs:
             'int main(void) { (void)version_sum(); return 0; }' > /tmp/headers_check.c
           cat /tmp/headers_check.c
           gcc -I firmware/include -Wall -Wextra -Wpedantic -Werror /tmp/headers_check.c -o /tmp/headers_check
+
+      - name: Set up Python (mock + terminal smoke)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pyserial for host smoke
+        run: pip install --upgrade pip pyserial
+
+      - name: Mock + serial terminal smoke
+        run: |
+          # Spawns tools/mock_hive_io.py, drives it with a JSON Lines
+          # request through tools/serial_terminal.py, and verifies
+          # the response is a valid `result: ok` envelope.
+          python tests/ci_smoke.py
 
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v2
