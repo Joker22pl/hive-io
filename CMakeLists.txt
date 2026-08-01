@@ -12,21 +12,59 @@ endif()
 
 if(NOT PICO_SDK_PATH)
     message(WARNING
-        "PICO_SDK_PATH is not set. H0 ships only headers + dummy target; "
-        "real firmware build requires the Pico SDK (see docs/hardware-architecture.md)."
+        "PICO_SDK_PATH is not set. Building host-only targets "
+        "(unit tests + host_compile_test). Real firmware build requires "
+        "the Pico SDK (see docs/hardware-architecture.md)."
     )
     project(hive_io C)
-    add_library(hive_io_headers INTERFACE)
-    target_include_directories(hive_io_headers INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/firmware/include
+    set(CMAKE_C_STANDARD 11)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    add_compile_options(-Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-variable)
+
+    # Library of host-compilable firmware modules (no Pico SDK deps).
+    # Channels uses a mock GPIO layer; safety/state_machine/protocol
+    # are pure logic; usb_cdc is a stub; main wires it together.
+    add_library(hive_io_host STATIC
+        firmware/src/state_machine.c
+        firmware/src/channels.c
+        firmware/src/protocol.c
+        firmware/src/safety.c
+        firmware/src/usb_cdc.c
     )
-    # H0 dummy target: just confirms headers compile in isolation on host.
+    target_include_directories(hive_io_host PUBLIC
+        firmware/include
+    )
+
+    # H0 dummy target: just confirms headers + library compile in
+    # isolation on host. Kept for backward compatibility with H0 CI.
     add_executable(hive_io_host_compile_test
         firmware/tests/host_compile_test.c
     )
     target_include_directories(hive_io_host_compile_test PRIVATE
         firmware/include
     )
+    target_link_libraries(hive_io_host_compile_test PRIVATE hive_io_host)
+
+    # H2 unit tests (link against the host library + a no-op
+    # hive_io_protocol_safe_state_from_firmware is provided by each
+    # test file — see firmware/tests/test_state_machine.c etc.).
+    enable_testing()
+
+    add_executable(test_state_machine firmware/tests/test_state_machine.c)
+    target_link_libraries(test_state_machine PRIVATE hive_io_host)
+    add_test(NAME test_state_machine COMMAND test_state_machine)
+
+    add_executable(test_channels firmware/tests/test_channels.c)
+    target_link_libraries(test_channels PRIVATE hive_io_host)
+    add_test(NAME test_channels COMMAND test_channels)
+
+    add_executable(test_protocol firmware/tests/test_protocol.c)
+    target_link_libraries(test_protocol PRIVATE hive_io_host)
+    add_test(NAME test_protocol COMMAND test_protocol)
+
+    add_executable(test_safety firmware/tests/test_safety.c)
+    target_link_libraries(test_safety PRIVATE hive_io_host)
+    add_test(NAME test_safety COMMAND test_safety)
     return()
 endif()
 

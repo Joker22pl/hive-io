@@ -9,6 +9,11 @@
 
 #include "hive_io/protocol.h"
 
+// No-op stub for safety.c (host tests don't push to USB CDC).
+void hive_io_protocol_safe_state_from_firmware(const char *reason) {
+    (void)reason;
+}
+
 int main(void) {
     // Sanity: protocol version string is well-formed.
     assert(strcmp(HIVE_IO_PROTOCOL_VERSION, "0.1.0") == 0);
