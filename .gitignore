@@ -31,3 +31,9 @@ pico-sdk/
 # OS
 .DS_Store
 Thumbs.db
+
+# Python tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
