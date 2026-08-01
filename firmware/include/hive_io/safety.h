@@ -38,9 +38,4 @@ hive_io_estop_status_t hive_io_safety_estop_status(void);
 // True if ESTOP currently blocks motor enable / power-on.
 bool hive_io_safety_estop_active(void);
 
-// Test-only helpers — inject a fake clock and advance time.
-void hive_io_safety_set_clock(uint64_t (*clock_fn)(void));
-void hive_io_safety_advance_ms(uint64_t ms);
-uint64_t hive_io_safety_now_ms(void);
-
 #endif  // HIVE_IO_SAFETY_H

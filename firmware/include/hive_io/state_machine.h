@@ -53,8 +53,4 @@ hive_io_transition_result_t hive_io_state_machine_dispatch(hive_io_event_t event
 bool hive_io_state_machine_is_safe(void);
 bool hive_io_state_machine_can_execute_commands(void);
 
-// Test-only accessor for the previous state. Not part of the
-// firmware public API; used by firmware/tests/test_state_machine.c.
-hive_io_state_t hive_io_state_machine_previous(void);
-
 #endif  // HIVE_IO_STATE_MACHINE_H
