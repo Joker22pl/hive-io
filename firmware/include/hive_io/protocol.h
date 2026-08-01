@@ -110,4 +110,10 @@ void hive_io_protocol_error(
     hive_io_response_t *resp, const char *request_id,
     hive_io_error_class_t cls, const char *message);
 
+// Stub broadcast for safety.c to push safe-state notifications onto
+// the wire without depending on usb_cdc.c. The real impl (in main.c)
+// serializes the response and writes it via USB CDC. On the host
+// (tests), this is a no-op defined in firmware/tests/test_state_machine.c.
+void hive_io_protocol_safe_state_from_firmware(const char *reason);
+
 #endif  // HIVE_IO_PROTOCOL_H

@@ -52,4 +52,12 @@ void hive_io_channels_safe_state(void);
 const hive_io_channel_desc_t *hive_io_channels_by_name(const char *name);
 const hive_io_channel_desc_t *hive_io_channels_all(size_t *count);
 
+// Safety gate (called from safety.c when E-stop state changes).
+void hive_io_channels_set_estop_active(bool active);
+
+// Test-only helpers — do NOT use in production firmware.
+const void *hive_io_channels_set_gpio_backend(const void *backend);
+bool hive_io_test_gpio_read(uint8_t pin);
+void hive_io_test_gpio_write(uint8_t pin, bool level);
+
 #endif  // HIVE_IO_CHANNELS_H
